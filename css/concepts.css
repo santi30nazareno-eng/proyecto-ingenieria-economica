@@ -1,0 +1,128 @@
+.hero-university {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+.university-crest {
+  display: block;
+  box-sizing: border-box;
+  flex: none;
+  width: clamp(55px, 5vw, 70px);
+  height: clamp(55px, 5vw, 70px);
+  padding: 3px;
+  object-fit: contain;
+  background: #fff;
+  border: 1px solid #cbd9ef;
+  border-radius: 16px;
+  box-shadow: 0 4px 13px rgb(33 62 115 / 10%);
+}
+.hero .hero-university .eyebrow { margin: 0; line-height: 1.45; }
+
+.concept-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+}
+.concept-card > p { margin-bottom: 16px; }
+.concept-visual {
+  margin: auto 0 0;
+  padding: 13px;
+  border: 1px solid #d4e0f7;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #f0f6ff, #f3efff);
+  color: #243e69;
+  overflow-wrap: anywhere;
+}
+.concept-visual figcaption {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid #d7e1f3;
+  color: #4b5877;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.concept-flow,
+.concept-bars {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.concept-flow { gap: 15px; }
+.concept-flow li {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  min-height: 57px;
+  padding: 7px 4px;
+  color: #233d67;
+  text-align: center;
+  border: 1px solid #d3dff3;
+  border-radius: 7px;
+  background: #fff;
+}
+.concept-flow li + li::before {
+  content: "›";
+  position: absolute;
+  inset-inline-start: -12px;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  color: #4067a4;
+  font: 700 17px / 1 Arial, sans-serif;
+}
+.concept-flow span, .concept-bars span {
+  font-size: 11px;
+  line-height: 1.25;
+  color: #455b81;
+}
+.concept-visual strong, .concept-compare dd {
+  font-weight: 750;
+  font-size: 13px;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.concept-bars { gap: 7px; text-align: center; }
+.concept-bars li { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.concept-bar-track {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 47px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid #a9bbde;
+}
+.concept-bar-track i {
+  display: block;
+  width: min(60%, 55px);
+  height: var(--bar-height);
+  min-height: 2px;
+  background: #849cdf;
+  border: 1px solid #6887d0;
+  border-radius: 4px 4px 0 0;
+}
+.concept-bars li:nth-child(even) i { background: #ae9de0; border-color: #8879c2; }
+.concept-compare { margin: 0; }
+.concept-compare > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 10px;
+  align-items: baseline;
+  padding: 6px 0;
+}
+.concept-compare > div + div { border-top: 1px solid #d7e1f3; }
+.concept-compare dt { font-size: 12px; line-height: 1.3; color: #455b81; }
+.concept-compare dd { margin: 0; text-align: right; }
+
+@media (max-width: 420px) {
+  .concept-flow { gap: 11px; }
+  .concept-flow li + li::before { inset-inline-start: -9px; }
+}
+@media print {
+  .concept-visual { background: #fff; break-inside: avoid; }
+  .university-crest { box-shadow: none; }
+}

@@ -1,0 +1,34 @@
+.hero { align-items: center; }
+.hero .project-subtitle { color: var(--pastel); font-weight: 700; font-size: 16px; }
+.hero-visual > strong { display: block; font-size: clamp(28px, 4vw, 48px); line-height: 1.25; }
+.visual-foot { gap: 12px; flex-wrap: wrap; }
+.visual-foot strong { white-space: nowrap; }
+.team { margin-top: 22px; }
+.team-fields label { white-space: nowrap; }
+.academic { font-size: 14px; }
+.card-action { display: block; border-top: 1px solid var(--line); padding-top: 12px; color: var(--accent); font-weight: 700; font-size: 12px; }
+.class-link { padding: 10px 13px; border-radius: 8px; font-size: 14px; }
+.class-link.active, .class-link:hover { background: #edf3ff; font-weight: 700; }
+.sources-link.active { color: var(--accent); font-weight: 700; }
+.concept-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.concept-grid h2, .theory-grid h2, .calculator h2, .statement h2, .result-panel h2, .source h2 { font-size: 18px; }
+.article p, .formula-panel p { line-height: 1.8; }
+.exercise.statement { margin: 18px 0; }
+.statement p { margin-bottom: 0; font-size: 14px; }
+.exercise-picker-label { display: block; font-weight: 700; margin-bottom: 6px; }
+.exercise-picker { max-width: min(100%, 760px); text-overflow: ellipsis; }
+.related { margin-top: 26px; padding: 15px 20px; background: white; border: 1px solid var(--line); border-radius: 8px; }
+.related summary { cursor: pointer; font-weight: 700; }
+.related ul { margin-bottom: 0; }
+.result-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,135px),1fr)); }
+.source li { font-size: 13px; overflow-wrap: anywhere; margin-block: 6px; }
+.table-wrap,.timeline-scroll { overscroll-behavior-x: contain; }
+@media (max-width: 760px) {
+  .concept-grid { grid-template-columns: 1fr; }
+  #sidebar:not(.open) { visibility: hidden; }
+  .tabs { gap: 14px; }
+}
+@media print {
+  .panel[hidden], .status-note, .exercise-picker, .exercise-picker-label { display: none !important; }
+  .concept-grid { display: block; }
+}

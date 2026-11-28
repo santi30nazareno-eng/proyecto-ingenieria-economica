@@ -1,33 +1,53 @@
-<!DOCTYPE html>
-<html lang="es">
+<!doctype html>
+<html lang="es-EC">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ingeniería Económica · Plataforma de estudio</title>
-  <meta name="description" content="Teoría, calculadoras interactivas y ejercicios de Ingeniería Económica.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#dbe8ff">
+  <meta name="description" content="Proyecto del Primer Parcial de Ingeniería Económica. Conceptos, fórmulas y ejercicios interactivos para las semanas 1 a 8.">
+  <title>Ingeniería Económica · Primer Parcial</title>
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/updates.css">
+  <link rel="stylesheet" href="css/design.css">
+  <link rel="stylesheet" href="css/worksheet.css">
+  <link rel="stylesheet" href="css/illustrations.css">
+  <link rel="stylesheet" href="css/concepts.css">
 </head>
-<body data-raiz="./">
-  <a class="saltar-contenido" href="#contenido">Saltar al contenido</a>
-
-  <header class="sitio-cabecera">
-    <a href="index.html">Ingeniería Económica</a>
-    <button class="boton-menu" id="boton-menu" aria-expanded="false" aria-controls="menu-lateral">Menú</button>
-  </header>
-
-  <div class="disposicion">
-    <nav class="menu-lateral" id="menu-lateral" aria-label="Módulos del curso"></nav>
-
-    <main class="contenido" id="contenido">
-      <h1>Plataforma de estudio</h1>
-      <p>Cada tema incluye conceptos, fórmulas, una calculadora que responde mientras escribes y ejercicios propuestos. Elige un módulo para empezar.</p>
-      <div class="rejilla-modulos" id="rejilla-modulos"></div>
-    </main>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <aside id="sidebar">
+    <a href="#inicio" class="brand"><span class="brandmark" aria-hidden="true">∑</span><span>INGENIERÍA<br><b>ECONÓMICA</b></span></a>
+    <a class="home-link" href="#inicio">Inicio</a>
+    <a class="class-link" href="#ejercicios-clase">Ejercicios de clase</a>
+    <nav id="navigation" aria-label="Temas del primer parcial"></nav>
+    <div class="sidebar-bottom"><a class="sources-link" href="#fuentes">Fuentes y convenciones ↗</a>
+      <small>Universidad Agraria del Ecuador<br>2026–2027 · Ciclo II</small>
+    </div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <button id="menu-toggle" class="icon-button" aria-controls="sidebar" aria-expanded="false" aria-label="Menú de temas">☰</button>
+      <span>PROYECTO DEL PRIMER PARCIAL</span>
+      <div class="top-actions"><span class="term">Semanas 1–8</span><button id="print" class="button subtle">Imprimir</button></div>
+    </header>
+    <main id="main" tabindex="-1"></main>
+    <footer class="footer">Ingeniería Económica · Universidad Agraria del Ecuador</footer>
   </div>
-
-  <footer class="sitio-pie">Ingeniería Económica · <span id="anio"></span></footer>
-
-  <script src="js/config.js"></script>
-  <script src="js/nav.js"></script>
+  <script src="js/finance.js"></script>
+  <script src="js/class-finance.js"></script>
+  <script src="js/annuity-finance.js"></script>
+  <script src="js/class-content.js"></script>
+  <script src="js/annuity-class.js"></script>
+  <script src="js/reference-exercises.js"></script>
+  <script src="js/content.js"></script>
+  <script src="js/concept-content.js"></script>
+  <script src="js/concept-visuals.js"></script>
+  <script src="js/annuity-excel.js"></script>
+  <script src="js/excel-model.js"></script>
+  <script src="js/excel.js"></script>
+  <script src="js/diagrams.js"></script>
+  <script src="js/sheet-engine.js"></script>
+  <script src="js/worksheet.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
