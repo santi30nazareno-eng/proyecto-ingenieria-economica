@@ -2,8 +2,10 @@
   'use strict';
   const { Finance: F, Course, ClassCourse, AnnuityClass, ReferenceExercises, Diagrams, ExcelModel, ExcelExport, Worksheet } = window;
   const modules = Course.modules;
-  const classFiles = [...ClassCourse.files, AnnuityClass.file, ReferenceExercises.file];
+  const peerFiles = [...new Map(ReferenceExercises.exercises.map(entry => [entry.source.name, entry.source])).values()];
+  const classFiles = [...ClassCourse.files, AnnuityClass.file, ...peerFiles];
   const classExercises = [...ClassCourse.exercises, ...AnnuityClass.exercises, ...ReferenceExercises.exercises];
+  const peerGroups = ReferenceExercises.groups || [];
   const main = document.querySelector('#main');
   const $ = selector => document.querySelector(selector);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
@@ -26,11 +28,13 @@
       const selected = id === topic.id ? ' class="active" aria-current="page"' : '';
       return `${group}<a href="#${topic.id}"${selected}><span>${String(index + 1).padStart(2,'0')}</span>${esc(topic.title)}</a>`;
     }).join('');
-    for (const [key, link] of [['inicio', '.home-link'], ['ejercicios-clase', '.class-link'], ['fuentes', '.sources-link']]) {
+    for (const [key, link] of [['inicio', '.home-link'], ['ejercicios-clase', '.class-link'], ['ejercicios-grupo-9', '.peer-link'], ['calculadora', '.calculator-link'], ['fuentes', '.sources-link']]) {
       const selected = key === id;
-      $(link).classList.toggle('active', selected);
-      if (selected) $(link).setAttribute('aria-current', 'page');
-      else $(link).removeAttribute('aria-current');
+      const element = $(link);
+      if (!element) continue;
+      element.classList.toggle('active', selected);
+      if (selected) element.setAttribute('aria-current', 'page');
+      else element.removeAttribute('aria-current');
     }
   }
 
@@ -51,7 +55,8 @@
         <h1>Ingeniería Económica</h1><p class="project-subtitle">${projectTitle} · Semanas 1 a 8</p>
         <p>El valor del dinero cambia con el tiempo. La Ingeniería Económica permite comparar inversiones, pagos y alternativas de financiamiento llevando sus valores a una fecha común.</p>
         <div class="hero-actions"><a class="button light" href="#temas">Explorar temas ↗</a>
-        <a class="source-link" href="#ejercicios-clase">Abrir ejercicios y hojas de cálculo ↗</a></div>
+        <a class="source-link" href="#ejercicios-clase">Abrir ejercicios y hojas de cálculo ↗</a>
+        <a class="source-link" href="#calculadora">Calculadora multifuncional ↗</a></div>
       </div>
       <div class="hero-media">
         <img class="hero-image" src="assets/illustrations/valor-del-dinero.jpg" alt="Tres pilas de monedas de altura creciente junto a un reloj, sobre papel cuadriculado." width="1536" height="1024" fetchpriority="high">
@@ -75,7 +80,9 @@
         <div class="module-grid" id="module-grid">${cards(modules)}</div></section>
       <a class="class-banner illustrated-banner" href="#ejercicios-clase"><img src="assets/illustrations/hojas-de-ejercicios.jpg" alt="" width="1536" height="1024" loading="lazy"><div><h2>Ejercicios de clase</h2>
         <p>${classExercises.length} ejercicios y variantes con hojas de cálculo que puedes editar en la página.</p></div>
-        <span class="button">Ver ejercicios ↗</span></a>`;
+        <span class="button">Ver ejercicios ↗</span></a>
+      <div class="home-quick-links"><a class="button secondary" href="#ejercicios-grupo-9">Ejercicios de las Unidades 1 y 2 ↗</a>
+        <a class="button secondary" href="#calculadora">Abrir calculadora multifuncional ↗</a></div>`;
     $('#module-search').addEventListener('input', ({ target }) => {
       const query = normalized(target.value.trim());
       const matches = modules.filter(topic => normalized(topic.title + ' ' + topic.desc).includes(query));
@@ -120,7 +127,7 @@
         <div class="theory-grid"><div class="formula-panel"><h2>Fórmulas y variables</h2>
           ${topic.formulas.map(formula => `<div class="formula">${esc(formula)}</div>`).join('')}
           <p>${topic.variables}</p></div>
-          <article class="article"><h2>Sustitución de valores</h2><p>${esc(topic.substitution || sample.steps.at(-1))}</p><a href="#fuentes" class="source-link">Ver fuentes y convenciones ↗</a></article>
+          <article class="article"><h2>Sustitución de valores</h2><p>${esc(topic.substitution || sample.steps.at(-1))}</p></article>
         </div></section>
       <section class="panel" id="panel-ejercicios" role="tabpanel" aria-labelledby="tab-ejercicios" hidden>
         <label for="exercise-picker" class="exercise-picker-label">Selecciona un ejercicio</label>
@@ -269,6 +276,41 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  function peerIndex() {
+    const occurrences = peerGroups.reduce((count, group) => count + group.items.length, 0);
+    main.innerHTML = `<div class="breadcrumb"><a href="#inicio">Inicio</a> / Ejercicios de las Unidades 1 y 2</div>
+      <div class="exercise-intro peer-intro"><div><p class="eyebrow">MATERIAL DE CLASE</p>
+        <h1>Ejercicios de las Unidades 1 y 2</h1>
+        <p>${occurrences} apariciones ordenadas según las diapositivas, talleres y tareas. Si un caso se repite, se abre la misma hoja editable.</p></div>
+        <img src="assets/illustrations/hojas-de-ejercicios.jpg" alt="Calculadora junto a una hoja cuadriculada" width="1536" height="1024"></div>
+      <div class="peer-search-row"><label for="peer-search">Buscar ejercicio</label>
+        <input type="search" id="peer-search" placeholder="Título, tema o enunciado" autocomplete="off">
+        <a href="assets/Ejercicios-de-clase-revisados.xlsx" class="button secondary" download>↓ Libro editable completo</a></div>
+      <div id="peer-list"></div>`;
+    const show = () => {
+      const query = normalized($('#peer-search').value.trim());
+      const html = [1, 2].map(unit => {
+        const groupHtml = peerGroups.filter(group => group.unit === unit).map(group => {
+          const matches = group.items.map((item, index) => ({ item, index, entry: classExercises.find(entry => entry.id === item.id) }))
+            .filter(({ item, entry }) => entry && normalized(group.title + ' ' + item.title + ' ' + entry.example).includes(query));
+          if (!matches.length) return '';
+          return `<section class="peer-group"><div class="peer-group-heading"><div><h3>${esc(group.title)}</h3>
+            <p>${group.items.length} ${group.items.length === 1 ? 'caso' : 'casos'} en el material</p></div>
+            <a href="${esc(group.url)}" target="_blank" rel="noopener noreferrer">Ver material ↗</a></div>
+            <ol class="peer-exercise-list">${matches.map(({ item, index, entry }) => `<li>
+              <a href="#${esc(item.id)}"><span class="peer-number">${String(index + 1).padStart(2, '0')}</span>
+                <span><strong>${esc(item.title)}</strong><small>${esc(modules.find(topic => topic.id === entry.base)?.title || 'Ejercicio financiero')}</small>
+                  ${item.note ? `<em>${esc(item.note)}</em>` : ''}</span><span class="peer-open">Abrir hoja ↗</span></a>
+            </li>`).join('')}</ol></section>`;
+        }).join('');
+        return groupHtml ? `<section class="peer-unit"><div class="peer-unit-title"><span>0${unit}</span><h2>Unidad ${unit}</h2></div>${groupHtml}</section>` : '';
+      }).join('');
+      $('#peer-list').innerHTML = html || '<p>No se encontraron ejercicios con ese texto.</p>';
+    };
+    $('#peer-search').oninput = show;
+    show();
+  }
+
   function bank() {
     const ordered = [classFiles[2], classFiles[3], classFiles[0], classFiles[1], ...classFiles.slice(4)];
     main.innerHTML = `<div class="breadcrumb"><a href="#inicio">Inicio</a> / Ejercicios de clase</div>
@@ -280,6 +322,7 @@
         <label for="class-source">Material <select id="class-source"><option value="">Todos</option>
           ${ordered.map((file, i) => `<option value="${i}">${esc(file.group)}</option>`).join('')}</select></label>
         <input type="search" id="class-search" aria-label="Buscar ejercicios" placeholder="Buscar por tema, título o enunciado">
+        <a class="button secondary" href="#ejercicios-grupo-9">Ver ejercicios por unidad ↗</a>
         <a class="button" href="assets/Ejercicios-de-clase-revisados.xlsx" download>↓ Libro conjunto</a>
       </div><div id="class-list"></div>`;
     const show = () => {
@@ -306,31 +349,31 @@
 
   function classroomExercise(entry) {
     const topic = modules.find(module => module.id === entry.base);
-    main.innerHTML = `<div class="breadcrumb"><a href="#inicio">Inicio</a> / <a href="#ejercicios-clase">Ejercicios de clase</a></div>
+    const inPeerIndex = peerGroups.some(group => group.items.some(item => item.id === entry.id));
+    main.innerHTML = `<div class="breadcrumb"><a href="#inicio">Inicio</a> / <a href="${inPeerIndex ? '#ejercicios-grupo-9' : '#ejercicios-clase'}">${inPeerIndex ? 'Ejercicios por unidad' : 'Ejercicios de clase'}</a></div>
       <h1>${esc(entry.title)}</h1>
-      <p class="example-context">${entry.source.link ? `<a href="${esc(entry.source.link)}" target="_blank" rel="noopener noreferrer">${esc(entry.source.name)}</a>` : esc(entry.source.name)} · ${esc(entry.reference)}
-        ${topic ? ` · <a href="#${topic.id}">Consultar ${esc(topic.title.toLowerCase())}</a>` : ''}</p>
+      ${topic ? `<p class="example-context"><a href="#${topic.id}">Consultar ${esc(topic.title.toLowerCase())} ↗</a></p>` : ''}
       ${entry.audit ? `<div class="notice"><strong>Observación de revisión.</strong> ${esc(entry.audit)}</div>` : ''}
       <div id="exercise-area"></div>`;
     renderCalculator(entry, {
       id: entry.id, title: entry.title, text: entry.example, data: entry.defaults, flows: entry.flows,
-      source: entry.source.name + ' · ' + entry.reference, audit: entry.audit
+      audit: entry.audit
     });
   }
 
   function sources() {
-    main.innerHTML = `<div class="breadcrumb"><a href="#inicio">Inicio</a> / Fuentes</div>
-      <h1>Fuentes y convenciones</h1>
+    main.innerHTML = `<div class="breadcrumb"><a href="#inicio">Inicio</a> / Bibliografía</div>
+      <h1>Bibliografía y convenciones</h1>
       <article class="source"><h2>Guía oficial del proyecto</h2>
         <p>Avilés Vera, María del Pilar. <em>Proyecto de parciales</em>. Ingeniería Económica, Universidad Agraria del Ecuador, ciclo II 2026–2027. La guía solicita tres apartados por tema, ejercicios con datos modificables y un máximo de cinco integrantes. El alcance de esta entrega sigue los doce temas indicados para el primer parcial.</p></article>
       <article class="source"><h2>Libros de clase y talleres</h2><p>Los enunciados de estos materiales identifican el libro y la hoja correspondiente. Las observaciones quedan junto a cada ejercicio. Los libros originales se ofrecen para consulta.</p>
         <ul>${classFiles.filter(file => file.url).map(file => `<li><a href="${file.url}" download="${esc(file.name)}">${esc(file.name)}</a></li>`).join('')}</ul></article>
-      <article class="source"><h2>Sitio de referencia del Grupo 9</h2><p>La agrupación por material y las hojas integradas toman como referencia la Unidad 1 del Grupo 9. Se adaptaron cinco ejercicios de interés simple a partir de los datos publicados. Cada uno señala su fuente.</p>
-        <a href="https://sites.google.com/view/ingenieroeconmicoscomp?usp=sharing" target="_blank" rel="noopener noreferrer" class="source-link">Consultar sitio de referencia ↗</a></article>
+      <article class="source"><h2>Material de las Unidades 1 y 2</h2><p>Se verificaron las diapositivas, talleres y tareas disponibles en el sitio del Grupo 9. El índice agrupa sus ejercicios y conserva las variantes de fecha focal y plazo.</p>
+        <a href="https://sites.google.com/view/ingenieroeconmicoscomp?usp=sharing" target="_blank" rel="noopener noreferrer" class="source-link">Consultar material ↗</a></article>
       <article class="source"><h2>Alcance de los materiales</h2><p>Se consultaron la guía oficial, los libros disponibles y los datos de ejercicios facilitados en la conversación. Falta la colección íntegra de materiales de las semanas 1 a 8. La teoría y los ejercicios propuestos incorporan explicaciones complementarias.</p></article>
       ${Course.sources.filter(source => /^https?:/.test(source.url)).map(source => `<article class="source">
         <h2>${esc(source.name)}</h2><p>${esc(source.desc)}</p>
-        <a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer" class="source-link">Consultar referencia ↗</a></article>`).join('')}
+        <a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer" class="source-link">Consultar publicación ↗</a></article>`).join('')}
       <article class="source"><h2>Convenciones de cálculo</h2><p>Los importes se expresan en USD. Se usan 12 meses, 24 quincenas o 52 semanas financieras por año cuando corresponde. Para días, la base 360 o 365 se elige según el ejercicio. El cálculo conserva la precisión hasta el resultado, salvo los ejemplos que indican un redondeo intermedio. En los diagramas se agrupan los flujos del mismo signo y fecha para facilitar la lectura.</p></article>`;
   }
 
@@ -344,16 +387,23 @@
     const id = hash || 'inicio';
     const topic = modules.find(module => module.id === id);
     const entry = classExercises.find(exercise => exercise.id === id);
-    navigation(topic?.id || (entry ? 'ejercicios-clase' : id));
+    navigation(topic?.id || (entry ? (peerGroups.some(group => group.items.some(item => item.id === entry.id)) ? 'ejercicios-grupo-9' : 'ejercicios-clase') : id));
     if (topic) topicPage(topic);
     else if (entry) classroomExercise(entry);
+    else if (id === 'ejercicios-grupo-9') peerIndex();
+    else if (id === 'calculadora') window.MultiCalculator.mount(main);
     else if (id === 'ejercicios-clase') bank();
     else if (id === 'fuentes') sources();
     else home();
     closeMenu();
     if (id === 'temas') $('#temas').scrollIntoView();
     else window.scrollTo(0, 0);
-    document.title = (topic?.title || entry?.title || projectTitle) + ' · Ingeniería Económica';
+    const pageTitle = id === 'calculadora' ? 'Calculadora multifuncional'
+      : id === 'ejercicios-grupo-9' ? 'Ejercicios de las Unidades 1 y 2'
+      : id === 'ejercicios-clase' ? 'Ejercicios de clase'
+      : id === 'fuentes' ? 'Bibliografía y convenciones'
+      : topic?.title || entry?.title || projectTitle;
+    document.title = pageTitle + ' · Ingeniería Económica';
   }
   $('#menu-toggle').onclick = () => {
     const opened = $('#sidebar').classList.toggle('open');

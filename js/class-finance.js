@@ -61,5 +61,24 @@
  const X=balance/coef;steps.push(`${n(balance)} = (${n(coef)})X.`,`X = ${n(balance)} / ${n(coef)} = ${m(X)}.`);const metrics=[{label:'Valor de X',value:X}];for(let k=1;k<=d.xCount;k++){const amount=X*Number(d['w'+k]);flows.push({t:+d['u'+k],a:-amount});metrics.push({label:`Pago ${k} en t=${n(d['u'+k])}`,value:amount});}excel.push(['X',{f:`SUM(B3:B${end})/SUM(B${end+1}:B${end+d.xCount})`,v:X}]);return checked({metrics,formula:'Σ flujos conocidos en FF = X · Σ pesosₖ(1+i)^(FF−tₖ)',steps,interpretation:'Los flujos conocidos son positivos para depósitos u obligaciones y negativos para retiros o saldos reservados. Cada pago desconocido conserva su fecha y su proporción.',flows,focal:q,unit:d.unit==='months'?'meses':'periodos',headers:['Clase','Fecha','Importe o peso','Factor','Valor o coeficiente en FF'],rows,excel});}
  function price(d){const i=v(d.rate,'tasa nominal')/100/v(d.freq,'capitalizaciones',1,366),s=v(d.down,'entrada (%)',0,99.999)/100,units=v(d.units,'cantidad de equipos',1,10000),a=v(d.a1,'pago 1'),b=v(d.a2,'pago 2'),t1=F.years(d.t1,d.unit,d.base)*d.freq,t2=F.years(d.t2,d.unit,d.base)*d.freq,PV=a/(1+i)**t1+b/(1+i)**t2,P=PV/(1-s);return checked({metrics:[{label:'Precio total de contado',value:P},{label:'Entrada',value:P*s},{label:'Precio por equipo',value:P/units}],formula:'P = entrada·P + VP(pagos); P = VP(pagos)/(1−entrada)',steps:[`i = j/m = ${n(i)}; periodos de los pagos: ${n(t1)} y ${n(t2)}.`,`VP = ${a}/(1+${n(i)})^${n(t1)} + ${b}/(1+${n(i)})^${n(t2)} = ${m(PV)}.`,`P = ${n(PV)} / (1 − ${n(s)}) = ${m(P)}.`,`Entrada = ${m(P*s)}; precio unitario = ${m(P/units)}.`],interpretation:'La entrada es un porcentaje del precio de contado desconocido, no un porcentaje de la suma nominal de las cuotas.',flows:[{t:0,a:P*(1-s)},{t:+d.t1,a:-a},{t:+d.t2,a:-b}],focal:0,unit:d.unit==='months'?'meses':'años',excel:[['Tasa por periodo',i],['Fracción entrada',s],['Equipos',units],['VP de cuotas',{f:`${a}/(1+B1)^${t1}+${b}/(1+B1)^${t2}`,v:PV}],['Precio total',{f:'B4/(1-B2)',v:P}],['Entrada',{f:'B5*B2',v:P*s}],['Precio unitario',{f:'B5/B3',v:P/units}]]});}
  function compare(d){const r=inverse({...d,solve:'present',regime:'compound'}),A=v(d.capital,'alternativa de contado'),B=r.metrics[0].value;return checked({...r,metrics:[{label:'Valor de A hoy',value:A},{label:'Valor presente de B',value:B},{label:'Ventaja de B sobre A',value:B-A}],interpretation:B>A?'Para quien recibe el dinero, la alternativa B tiene mayor valor presente.':B<A?'Para quien recibe el dinero, la alternativa A tiene mayor valor presente.':'Las dos alternativas son financieramente equivalentes.',excel:[...r.excel,['Alternativa A',A],['Diferencia B menos A',{f:'B4-B5',v:B-A}]]});}
- Object.assign(F,{study,simpleCapital,inverse,discountRate,weighted,price,compare});if(typeof module!=='undefined')module.exports=F;
+ function simpleRateComparison(d){
+  const C=v(d.capital,'capital'),annual=v(d.rate,'tasa anual',0,10000)/100;
+  const periodic=v(d.rate2,'tasa periódica',0,10000)/100;
+  const freq=v(d.freq,'periodos por año',1,366);
+  const years=F.years(d.time,d.unit,d.base);
+  const annualAmount=C*(1+annual*years);
+  const periodicAmount=C*(1+periodic*freq*years);
+  const difference=periodicAmount-annualAmount;
+  return checked({
+   metrics:[{label:'Monto con tasa anual',value:annualAmount},{label:'Monto con tasa periódica',value:periodicAmount},{label:'Diferencia periódica menos anual',value:difference}],
+   formula:'M anual = C(1 + iₐ·t); M periódico = C(1 + iₚ·m·t)',
+   steps:[`Plazo: ${n(years)} años; ${n(freq*years)} periodos de la tasa periódica.`,
+    `Tasa anual: ${m(C)} × (1 + ${n(annual)} × ${n(years)}) = ${m(annualAmount)}.`,
+    `Tasa periódica: ${m(C)} × (1 + ${n(periodic)} × ${n(freq*years)}) = ${m(periodicAmount)}.`,
+    `Diferencia = ${m(periodicAmount)} − ${m(annualAmount)} = ${m(difference)}.`],
+   interpretation:Math.abs(difference)<1e-8?'Las dos tasas simples producen el mismo monto en el plazo elegido.':'Para el plazo seleccionado, las dos tasas simples producen montos distintos.',
+   flows:[{t:0,a:-C},{t:years,a:annualAmount},{t:years,a:periodicAmount}],focal:years,unit:'años'
+  });
+ }
+ Object.assign(F,{study,simpleCapital,inverse,discountRate,weighted,price,compare,simpleRateComparison});if(typeof module!=='undefined')module.exports=F;
 })(typeof window!=='undefined'?window:globalThis);

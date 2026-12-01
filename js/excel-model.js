@@ -128,6 +128,20 @@
     sheet.metric(1, `${capital}+${interest}`);
   }
 
+  function simpleRateComparison(sheet, data) {
+    const capital = money(sheet, 'Capital C', data.capital, 'capital');
+    const annual = percent(sheet, 'Tasa simple anual (%)', data.rate, 'rate');
+    const periodic = percent(sheet, 'Tasa simple periódica (%)', data.rate2, 'rate2');
+    const freq = sheet.input('Periodos por año', Number(data.freq), 'freq');
+    const { time, unit, base } = timeInputs(sheet, data);
+    sheet.compute();
+    const years = sheet.formula('Plazo en años', yearsExpression(time, unit, base), yearsValue(data.time, data));
+    sheet.results();
+    const yearly = sheet.metric(0, `${capital}*(1+${annual}*${years})`);
+    const other = sheet.metric(1, `${capital}*(1+${periodic}*${freq}*${years})`);
+    sheet.metric(2, `${other}-${yearly}`);
+  }
+
   function compound(sheet, data, useKind) {
     const capital = money(sheet, 'Capital C', data.capital, 'capital');
     const rate = percent(sheet, useKind ? 'Tasa de interés' : 'Tasa nominal anual j', data.rate, 'rate');
@@ -378,7 +392,7 @@
   }
 
   const recipes = {
-    simple, discount: (s, d) => discountCalc(s, d, false), discountRate: (s, d) => discountCalc(s, d, true),
+    simple, simpleRateComparison, discount: (s, d) => discountCalc(s, d, false), discountRate: (s, d) => discountCalc(s, d, true),
     compound: (s, d) => compound(s, d, false), study: (s, d) => compound(s, d, true),
     rates, equivalent, timeline, annuity, gradient, inverse, simpleCapital, weighted, price,
     compare: (s, d, f, r) => inverse(s, d, f, r, true)
@@ -401,7 +415,6 @@
     sheet.text('Datos de ejemplo', 'Los pasos de abajo muestran una sustitución con los valores que tenía el ejercicio al descargarlo.');
     result.steps.forEach((step, index) => sheet.text(`Paso ${index + 1}`, step));
     sheet.text('Interpretación del ejemplo', result.interpretation);
-    if (source) sheet.text('Fuente', typeof source === 'string' ? source : source.name);
     if (audit) sheet.text('Observación', audit);
     return { rows: sheet.rows, metrics: sheet.metrics };
   }

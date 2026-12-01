@@ -160,7 +160,7 @@
     return workbook([{ name: 'Ejercicio', rows }]);
   }
 
-  function makeAllEditable(entries) {
+  function makeAllEditable(entries, groups = []) {
     const index = [
       [{ value: 'Ingeniería Económica', header: true }],
       ['Primer parcial', 'Ejercicios de clase. Cada pestaña contiene sus entradas editables, resultados y procedimiento.'],
@@ -172,7 +172,20 @@
       index.push([name, entry.title]);
       return { name, rows: model(entry).rows };
     });
-    return workbook([{ name: 'Índice', rows: index }, ...sheets]);
+    const sourceIndex = new Map(entries.map(entry => [entry.id, entry]));
+    const groupRows = [
+      [{ value: 'Ejercicios de las Unidades 1 y 2', header: true }],
+      ['Organización', 'Apariciones ordenadas por unidad y material. Los ejercicios repetidos comparten la misma pestaña editable.'],
+      ['Unidad', 'Material', 'Orden', 'Ejercicio', 'Pestaña editable']
+    ];
+    for (const group of groups) {
+      for (const [index, item] of group.items.entries()) {
+        const entry = sourceIndex.get(item.id);
+        if (!entry) throw Error(`El ejercicio ${item.id} del índice no tiene hoja editable.`);
+        groupRows.push([`Unidad ${group.unit}`, group.title, index + 1, item.title, entry.id.slice(0, 31)]);
+      }
+    }
+    return workbook([{ name: 'Índice', rows: index }, ...(groups.length ? [{ name: 'Grupo 9', rows: groupRows }] : []), ...sheets]);
   }
 
   root.ExcelExport = { makeEditable, makeAllEditable, makeFromRows };
