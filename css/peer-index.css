@@ -59,3 +59,8 @@
   .peer-group-heading { align-items: flex-start; flex-direction: column; }
   .peer-open { display: none; }
 }
+
+.peer-intro,
+.hero-actions .source-link {
+  display: none !important;
+}
