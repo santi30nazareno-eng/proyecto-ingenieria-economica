@@ -60,7 +60,4 @@
   .peer-open { display: none; }
 }
 
-.peer-intro,
-.hero-actions .source-link {
-  display: none !important;
-}
+
