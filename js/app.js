@@ -368,8 +368,9 @@
         <p>Avilés Vera, María del Pilar. <em>Proyecto de parciales</em>. Ingeniería Económica, Universidad Agraria del Ecuador, ciclo II 2026–2027. La guía solicita tres apartados por tema, ejercicios con datos modificables y un máximo de cinco integrantes. El alcance de esta entrega sigue los doce temas indicados para el primer parcial.</p></article>
       <article class="source"><h2>Libros de clase y talleres</h2><p>Los enunciados de estos materiales identifican el libro y la hoja correspondiente. Las observaciones quedan junto a cada ejercicio. Los libros originales se ofrecen para consulta.</p>
         <ul>${classFiles.filter(file => file.url).map(file => `<li><a href="${file.url}" download="${esc(file.name)}">${esc(file.name)}</a></li>`).join('')}</ul></article>
-      <article class="source"><h2>Material de las Unidades 1 y 2</h2><p>Se verificaron las diapositivas, talleres y tareas disponibles en el sitio del Grupo 9. El índice agrupa sus ejercicios y conserva las variantes de fecha focal y plazo.</p>
-        <a href="https://sites.google.com/view/ingenieroeconmicoscomp?usp=sharing" target="_blank" rel="noopener noreferrer" class="source-link">Consultar material ↗</a></article>
+
+
+      
       <article class="source"><h2>Alcance de los materiales</h2><p>Se consultaron la guía oficial, los libros disponibles y los datos de ejercicios facilitados en la conversación. Falta la colección íntegra de materiales de las semanas 1 a 8. La teoría y los ejercicios propuestos incorporan explicaciones complementarias.</p></article>
       ${Course.sources.filter(source => /^https?:/.test(source.url)).map(source => `<article class="source">
         <h2>${esc(source.name)}</h2><p>${esc(source.desc)}</p>
